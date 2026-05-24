@@ -9,6 +9,7 @@
         "strict": false,
         "esModuleInterop": true,
         "skipLibCheck": true,
+        "ignoreDeprecations": "6.0",
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,
         "types": [
@@ -20,5 +21,8 @@
                 "./src/modules/*"
             ]
         }
-    }
+    },
+    "include": [
+        "src/**/*.ts"
+    ]
 }
