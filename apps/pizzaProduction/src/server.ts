@@ -1,3 +1,5 @@
+import "dotenv/config.js";
+
 import { AppModule } from "@modules/AppModule";
 import { HealthCheckController } from "@modules/HealthCareModule";
 import { IngredientsStockController } from "@modules/IngredientsStockModule";

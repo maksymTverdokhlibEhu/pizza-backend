@@ -1,4 +1,5 @@
 import { IngredientsStockController } from "./ingredientsStock.controller";
+import { IngredientsService } from "./ingridients.service";
 import {
   IngredientItemDto,
   PizzaIngredientsDto,
@@ -15,6 +16,7 @@ export {
   ingredientItemSchema,
   IngredientItemDto,
   IngredientsStockController,
+  IngredientsService,
   pizzaIngredientsSchema,
   PizzaIngredientsDto,
 };

@@ -10,5 +10,9 @@
     "dev:ordering": "pnpm --dir apps/pizzaOrdering dev",
     "build:production": "pnpm --dir apps/pizzaProduction build",
     "test:production": "pnpm --dir apps/pizzaProduction test"
+  },
+  "dependencies": {
+    "@lokalise/fastify-api-contracts": "^5.3.1",
+    "fastify-type-provider-zod": "^6.1.0"
   }
 }

@@ -1,10 +1,31 @@
+import "dotenv/config";
+
 import Fastify from "fastify";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+
+import { IngridientsModule } from "./modules/IngridientsModule";
+import { OrdersModule } from "./modules/OrdersModule";
 
 const app = Fastify({
   logger: true,
 });
 
-app.get("/health", async () => ({
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
+
+const typedApp = app.withTypeProvider<ZodTypeProvider>();
+
+const ordersModule = new OrdersModule();
+const ingridientsModule = new IngridientsModule();
+
+ordersModule.register(typedApp);
+ingridientsModule.register(typedApp);
+
+typedApp.get("/health", async () => ({
   ok: true,
   service: "pizzaOrdering",
 }));

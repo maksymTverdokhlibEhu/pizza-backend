@@ -1,5 +1,18 @@
 {
   "name": "shared",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contracts": "./contracts/index.ts",
+    "./contracts/ingredientAvailability.contract": "./contracts/ingredientAvailability.contract.ts",
+    "./contracts/pizzaMade.contract": "./contracts/pizzaMade.contract.ts",
+    "./decorators/Controller.decorator": "./decorators/Controller.decorator.ts",
+    "./decorators/Route.decorator": "./decorators/Route.decorator.ts"
+  },
+  "dependencies": {
+    "@lokalise/api-contracts": "^6.11.0",
+    "@lokalise/fastify-api-contracts": "^5.3.1",
+    "zod": "^4.3.6"
+  }
 }
