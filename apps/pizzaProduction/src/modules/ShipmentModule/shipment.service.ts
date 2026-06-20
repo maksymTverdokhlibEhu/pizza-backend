@@ -1,9 +1,31 @@
+import { Queue } from "bullmq";
 import { RegisterShipmentDto } from "./dto/shipment.dto";
 import { ShipmentRepository } from "./repositories/shipment.repository";
 import { WarehouseConfig } from "./types/types";
 
 export class ShipmentService {
   constructor(private shipmentRepository: ShipmentRepository) {}
+
+  async deleteShipmentsOlderThanAWeek() {
+    const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const shipments = await this.shipmentRepository.getAll();
+
+    const oldShipments = shipments.filter(
+      (shipment) => new Date(shipment.createdAt).getTime() < oneWeekAgo,
+    );
+
+    const deletedShipments = [];
+
+    for (const shipment of oldShipments) {
+      const deleted = await this.shipmentRepository.deleteById(shipment.id);
+
+      if (deleted) {
+        deletedShipments.push(deleted);
+      }
+    }
+
+    return deletedShipments;
+  }
 
   private warehouses: Record<string, WarehouseConfig> = {
     A: {
@@ -17,6 +39,18 @@ export class ShipmentService {
       maxUnits: 2000,
     },
   };
+
+  async startJobs(queue: Queue) {
+    await queue.add(
+      "expiration-job",
+      {},
+      {
+        repeat: {
+          pattern: "0 0 * * *",
+        },
+      },
+    );
+  }
 
   async registerShipment(dto: RegisterShipmentDto) {
     const { targetWarehouse, ingredients } = dto;

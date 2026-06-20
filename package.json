@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@lokalise/fastify-api-contracts": "^5.3.1",
+    "bullmq": "^5.79.0",
     "fastify-type-provider-zod": "^6.1.0"
   }
 }

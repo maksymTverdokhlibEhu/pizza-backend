@@ -3,6 +3,7 @@ import {
   type PizzaMadeBody,
 } from "shared/contracts/pizzaMade.contract";
 
+import { bullQueue } from "./bullQueue";
 import { OrdersRepository } from "./orders.repository";
 
 type RouteResult =
@@ -12,6 +13,28 @@ type RouteResult =
 
 export class OrdersService {
   constructor(private ordersRepository: OrdersRepository) {}
+
+  async checkIfStaled(orderId: number) {
+    const order = await this.ordersRepository.findById(orderId);
+
+    if (!order) {
+      return null;
+    }
+
+    if (order.status === "finished") {
+      return order;
+    }
+
+    const staleAfterMs = (2 * 60 + 1) * 60 * 1000;
+    const createdAtMs = new Date(order.createdAt).getTime();
+    const isOldEnough = Date.now() - createdAtMs >= staleAfterMs;
+
+    if (!isOldEnough) {
+      return order;
+    }
+
+    return this.ordersRepository.markStaled(orderId);
+  }
 
   async createOrder(rawBody: unknown): Promise<RouteResult> {
     const parsed = pizzaMadeBodySchema.safeParse(rawBody);
@@ -24,15 +47,26 @@ export class OrdersService {
     }
 
     const body = parsed.data;
-
-    return this.ordersRepository.create({
+    const order = await this.ordersRepository.create({
       type: body.type,
       amount: body.amount,
       status: "pending",
-    }).then((order) => ({
+    });
+
+    await bullQueue.add(
+      "StaleOrderJob",
+      {
+        id: order.id,
+      },
+      {
+        delay: 2 * 60 * 60 * 1000,
+      },
+    );
+
+    return {
       status: 201,
       body: order,
-    }));
+    };
   }
 
   async markReceivedOrderAsReady(rawBody: unknown): Promise<RouteResult> {

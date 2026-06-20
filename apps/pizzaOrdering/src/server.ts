@@ -8,6 +8,7 @@ import {
 } from "fastify-type-provider-zod";
 
 import { IngridientsModule } from "./modules/IngridientsModule";
+import "./modules/OrdersModule/jobs/StaleOrderJob";
 import { OrdersModule } from "./modules/OrdersModule";
 
 const app = Fastify({
