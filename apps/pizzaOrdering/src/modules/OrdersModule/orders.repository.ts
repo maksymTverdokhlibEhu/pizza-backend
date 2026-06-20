@@ -14,6 +14,16 @@ export class OrdersRepository {
     return row;
   }
 
+  async findById(orderId: number): Promise<OrderRow | null> {
+    const [row] = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.id, orderId))
+      .limit(1);
+
+    return row ?? null;
+  }
+
   async findPendingOrderByPizza(body: PizzaMadeBody): Promise<OrderRow | null> {
     const [row] = await db
       .select()
@@ -34,6 +44,16 @@ export class OrdersRepository {
     const [row] = await db
       .update(orders)
       .set({ status: "ready" })
+      .where(eq(orders.id, orderId))
+      .returning();
+
+    return row ?? null;
+  }
+
+  async markStaled(orderId: number): Promise<OrderRow | null> {
+    const [row] = await db
+      .update(orders)
+      .set({ isStaled: true })
       .where(eq(orders.id, orderId))
       .returning();
 
